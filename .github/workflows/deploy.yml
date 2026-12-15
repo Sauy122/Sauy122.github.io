@@ -1,0 +1,71 @@
+name: Test, Build and Deploy
+
+on:
+  push:
+    branches:
+      - source
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Restore post modification times from Git history
+        run: |
+          git -c core.quotepath=false ls-files -z source/_posts | while IFS= read -r -d '' file; do
+            ts=$(git log -1 --format=%ct -- "$file")
+            if [ -n "$ts" ]; then
+              touch -d "@$ts" -- "$file"
+            fi
+          done
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Cache optimized image variants
+        uses: actions/cache@v4
+        with:
+          path: .cache/image-variants
+          key: image-variants-${{ runner.os }}-${{ hashFiles('scripts/image-optimization.js', 'package-lock.json') }}
+          restore-keys: |
+            image-variants-${{ runner.os }}-
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        env:
+          STELLAR_VERSION_CHECKED: '1'
+        run: npm test
+
+      - name: Build site
+        env:
+          STELLAR_VERSION_CHECKED: '1'
+        run: npm run build
+
+      - name: Deploy to master branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: master
+          publish_dir: ./public
+          force_orphan: true
+          user_name: Sauy122
+          user_email: sauy122@users.noreply.github.com
+          commit_message: 'Site updated: ${{ github.sha }}'
