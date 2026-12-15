@@ -1,0 +1,925 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  <link rel="canonical" href="https://sauy.top/2025/08/03/AWD%E8%AE%B0%E5%BD%95/">
+  
+  <meta name="generator" content="Hexo 7.3.0">
+  <meta http-equiv="x-dns-prefetch-control" content="on">
+  <link rel="preconnect" href="https://giscus.app" crossorigin="">
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>AWD防护和攻击 - Sauy's corner</title>
+
+  
+    <meta name="description" content="记录 AWD 比赛中的防护操作，包括 Linux 与 MySQL 加固、网站和数据库备份、主机巡检及 WebShell 排查。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AWD防护和攻击 - Sauy's corner">
+<meta property="og:url" content="https://sauy.top/2025/08/03/AWD%E8%AE%B0%E5%BD%95/">
+<meta property="og:site_name" content="Sauy's corner">
+<meta property="og:description" content="记录 AWD 比赛中的防护操作，包括 Linux 与 MySQL 加固、网站和数据库备份、主机巡检及 WebShell 排查。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://sauy.top/images/1.JPG">
+<meta property="article:published_time" content="2025-08-03T14:50:58.000Z">
+<meta property="article:modified_time" content="2026-12-15T08:18:03.000Z">
+<meta property="article:author" content="Sauy">
+<meta property="article:tag" content="AWD">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sauy.top/images/1.JPG">
+  
+  
+  
+  <meta name="keywords" content="AWD">
+
+  <!-- feed -->
+  
+    <link rel="alternate" href="/atom.xml" title="Sauy's corner" type="application/atom+xml">
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="/images/optimized/bbd11a86c7b12224-32.png" type="image/png" sizes="32x32">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Sauy","sameAs":[],"image":"https://sauy.top/images/sauy.jpg"},"dateCreated":"2025-08-03T22:50:58+08:00","dateModified":"2026-12-15T16:18:03+08:00","datePublished":"2025-08-03T22:50:58+08:00","description":"记录 AWD 比赛中的防护操作，包括 Linux 与 MySQL 加固、网站和数据库备份、主机巡检及 WebShell 排查。","headline":"AWD防护和攻击","mainEntityOfPage":{"@type":"WebPage","@id":"https://sauy.top/2025/08/03/AWD%E8%AE%B0%E5%BD%95/"},"publisher":{"@type":"Organization","name":"Sauy","sameAs":[],"image":"https://sauy.top/images/sauy.jpg","logo":{"@type":"ImageObject","url":"https://sauy.top/images/sauy.jpg"}},"url":"https://sauy.top/2025/08/03/AWD%E8%AE%B0%E5%BD%95/","keywords":"AWD","thumbnailUrl":"https://sauy.top/images/1.JPG","image":["https://sauy.top/images/1.JPG"]}</script>
+  
+</head>
+<body>
+
+<div class="l_body content" id="start" layout="post" type="tech"><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><a class="avatar" href="/about/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/rainbow64@3x.webp);"></div><img no-lazy="" class="avatar" src="/images/optimized/fad17cb6008e6c57-192.webp" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';" loading="eager" decoding="async" srcset="/images/optimized/b053d7b86e84b1be-96.webp 96w, /images/optimized/fad17cb6008e6c57-192.webp 192w" sizes="48px" width="192" height="192" alt="Sauy 的头像"></a><a class="title" href="/"><div class="main">Sauy's corner</div><div class="sub cap">Die With A Smile</div></a></div></header>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"></nav>
+</div>
+<div class="widgets">
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+
+
+<widget class="widget-wrapper recent post-list"><div class="widget-header dis-select"><span class="name">最近更新</span></div><div class="widget-body fs14"><a class="item title" href="/2025/06/29/2025%E5%B9%B4%E5%A4%8F%E5%AD%A3%E4%B8%AA%E4%BA%BA%E6%8C%91%E6%88%98%E8%B5%9BPolarCTF-WEB/"><span class="title">2025年夏季个人挑战赛PolarCTF-WEB</span></a><a class="item title" href="/2025/08/03/AWD%E8%AE%B0%E5%BD%95/"><span class="title">AWD防护和攻击</span></a><a class="item title" href="/2026/09/18/BTC%E7%B3%BB%E7%BB%9F%E8%A7%A3%E6%9E%90/"><span class="title">BTC系统基础</span></a><a class="item title" href="/2025/06/09/BUU-%E5%88%B7%E9%A2%98/"><span class="title">web刷题——持续更新</span></a><a class="item title" href="/2025/07/09/BaseCTF2024-WEB/"><span class="title">Basectf2024-web</span></a><a class="item title" href="/2025/04/27/CBC%E5%AD%97%E8%8A%82%E7%BF%BB%E8%BD%AC%E6%94%BB%E5%87%BB/"><span class="title">CBC字节翻转攻击</span></a><a class="item title" href="/2026/11/16/HTB-Practice/"><span class="title">渗透靶机-wp-长期更新</span></a><a class="item title" href="/2025/12/04/HeroCTF%20v7-WEB/"><span class="title">HeroCTF v7-web</span></a><a class="item title" href="/2026/04/28/JAVA%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/"><span class="title">反射机制解析</span></a><a class="item title" href="/2026/04/06/Kerberos%E5%8D%8F%E8%AE%AE%E5%8F%8A%E5%85%B6%E6%94%BB%E5%87%BB%E6%89%8B%E6%B3%95/"><span class="title">Kerberos协议及其攻击手法</span></a></div></widget>
+</div>
+
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/CTF/">CTF</a></div>
+<div class="flex-row" id="post-meta"><span class="text created">发布于：<time datetime="2025-08-03T14:50:58.000Z">2025-08-03</time></span><span class="sep updated"></span><span class="text updated">更新于：<time datetime="2026-12-15T08:18:03.000Z">2026-12-15</time></span></div></div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>AWD防护和攻击</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div><article class="md-text content"><h2 id="AWD手册"><a href="#AWD手册" class="headerlink" title="AWD手册"></a>AWD手册</h2><h3 id="Defense"><a href="#Defense" class="headerlink" title="Defense"></a>Defense</h3><h4 id="修改ssh服务器密码"><a href="#修改ssh服务器密码" class="headerlink" title="修改ssh服务器密码"></a>修改ssh服务器密码</h4><p>如果密码是弱密码，修改自己服务器密码。</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">passwd</span><br></pre></td></tr></tbody></table></figure>
+
+<p>然后给新密码即可，请一定使用强密码。</p>
+<figure class="highlight txt"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/~potatocatisthebest!@#--**</span><br></pre></td></tr></tbody></table></figure>
+
+<p>补充：修改指定用户的密码，前提是你有权限</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> passwd 用户名</span><br></pre></td></tr></tbody></table></figure>
+
+<h4 id="修改mysql密码"><a href="#修改mysql密码" class="headerlink" title="修改mysql密码"></a>修改mysql密码</h4><p>数据库配置信息一般可以通过如config.php/web.conf等文件获取。</p>
+<p>如果你的mysql是弱密码，建议你可以改下密码。</p>
+<p><strong>-p后面不要直接跟你的密码</strong>，因为命令会留在history里面，这样可以防止泄露。</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">#登录 mysql 终端，运行：</span></span><br><span class="line">mysql -u 用户名 -p</span><br><span class="line"><span class="comment">#或者</span></span><br><span class="line">mysql -h 127.0.0.1 -P 3306 -u root -p</span><br><span class="line"><span class="comment">#提示你。输入密码即可</span></span><br><span class="line">mysql&gt;ALTER USER <span class="string">'root'</span>@<span class="string">'localhost'</span> IDENTIFIED BY <span class="string">'你的新密码'</span>;</span><br></pre></td></tr></tbody></table></figure>
+
+<h4 id="网站备份"><a href="#网站备份" class="headerlink" title="网站备份"></a>网站备份</h4><p><strong>！！备份请不要存在服务器上，存在本地！</strong></p>
+<p>一般来说是/var/www/html下有源码，你需要备份打包，若你服务器被攻陷，好使用备份重置自己的服务器。</p>
+<p>打包</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cd</span> /var/www/html</span><br><span class="line">tar -cvf web.tar *</span><br><span class="line"><span class="comment">#或者</span></span><br><span class="line">zip -q -r web.zip /var/www/html</span><br></pre></td></tr></tbody></table></figure>
+
+<p>备份</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mv</span> web.tar /tmp</span><br><span class="line"><span class="comment">#或者</span></span><br><span class="line"><span class="built_in">mv</span> web.zip /home/xxx</span><br></pre></td></tr></tbody></table></figure>
+
+<p>解压</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">tar -xvf web.tar -c /var/www/html</span><br><span class="line"><span class="comment">#或者</span></span><br><span class="line">unzip web.zip -d /var/www/html</span><br></pre></td></tr></tbody></table></figure>
+
+<h4 id="数据备份"><a href="#数据备份" class="headerlink" title="数据备份"></a>数据备份</h4><p><strong>！！备份请不要存在服务器上，存在本地！</strong></p>
+<p>备份指定数据库：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mysqldump –u username –p password databasename &gt; bak.sql</span><br></pre></td></tr></tbody></table></figure>
+
+<p>备份所有数据库：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mysqldump –all -databases &gt; bak.sql</span><br></pre></td></tr></tbody></table></figure>
+
+<p>导入数据库：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mysql –u username –p password database &lt; bak.sql</span><br></pre></td></tr></tbody></table></figure>
+
+<h4 id="修改网站的弱密码"><a href="#修改网站的弱密码" class="headerlink" title="修改网站的弱密码"></a>修改网站的弱密码</h4><p>从网站页面或者源码找到后台页面。</p>
+<h4 id="信息收集"><a href="#信息收集" class="headerlink" title="信息收集"></a>信息收集</h4><p>一键输出进程，服务，用户等信息的脚本</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">sh awd-baseline.sh         <span class="comment"># 简洁输出</span></span><br><span class="line">sh awd-baseline.sh --full  <span class="comment"># 完整输出</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>脚本内容</p>
+<figure class="highlight sh"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br><span class="line">209</span><br><span class="line">210</span><br><span class="line">211</span><br><span class="line">212</span><br><span class="line">213</span><br><span class="line">214</span><br><span class="line">215</span><br><span class="line">216</span><br><span class="line">217</span><br><span class="line">218</span><br><span class="line">219</span><br><span class="line">220</span><br><span class="line">221</span><br><span class="line">222</span><br><span class="line">223</span><br><span class="line">224</span><br><span class="line">225</span><br><span class="line">226</span><br><span class="line">227</span><br><span class="line">228</span><br><span class="line">229</span><br><span class="line">230</span><br><span class="line">231</span><br><span class="line">232</span><br><span class="line">233</span><br><span class="line">234</span><br><span class="line">235</span><br><span class="line">236</span><br><span class="line">237</span><br><span class="line">238</span><br><span class="line">239</span><br><span class="line">240</span><br><span class="line">241</span><br><span class="line">242</span><br><span class="line">243</span><br><span class="line">244</span><br><span class="line">245</span><br><span class="line">246</span><br><span class="line">247</span><br><span class="line">248</span><br><span class="line">249</span><br><span class="line">250</span><br><span class="line">251</span><br><span class="line">252</span><br><span class="line">253</span><br><span class="line">254</span><br><span class="line">255</span><br><span class="line">256</span><br><span class="line">257</span><br><span class="line">258</span><br><span class="line">259</span><br><span class="line">260</span><br><span class="line">261</span><br><span class="line">262</span><br><span class="line">263</span><br><span class="line">264</span><br><span class="line">265</span><br><span class="line">266</span><br><span class="line">267</span><br><span class="line">268</span><br><span class="line">269</span><br><span class="line">270</span><br><span class="line">271</span><br><span class="line">272</span><br><span class="line">273</span><br><span class="line">274</span><br><span class="line">275</span><br><span class="line">276</span><br><span class="line">277</span><br><span class="line">278</span><br><span class="line">279</span><br><span class="line">280</span><br><span class="line">281</span><br><span class="line">282</span><br><span class="line">283</span><br><span class="line">284</span><br><span class="line">285</span><br><span class="line">286</span><br><span class="line">287</span><br><span class="line">288</span><br><span class="line">289</span><br><span class="line">290</span><br><span class="line">291</span><br><span class="line">292</span><br><span class="line">293</span><br><span class="line">294</span><br><span class="line">295</span><br><span class="line">296</span><br><span class="line">297</span><br><span class="line">298</span><br><span class="line">299</span><br><span class="line">300</span><br><span class="line">301</span><br><span class="line">302</span><br><span class="line">303</span><br><span class="line">304</span><br><span class="line">305</span><br><span class="line">306</span><br><span class="line">307</span><br><span class="line">308</span><br><span class="line">309</span><br><span class="line">310</span><br><span class="line">311</span><br><span class="line">312</span><br><span class="line">313</span><br><span class="line">314</span><br><span class="line">315</span><br><span class="line">316</span><br><span class="line">317</span><br><span class="line">318</span><br><span class="line">319</span><br><span class="line">320</span><br><span class="line">321</span><br><span class="line">322</span><br><span class="line">323</span><br><span class="line">324</span><br><span class="line">325</span><br><span class="line">326</span><br><span class="line">327</span><br><span class="line">328</span><br><span class="line">329</span><br><span class="line">330</span><br><span class="line">331</span><br><span class="line">332</span><br><span class="line">333</span><br><span class="line">334</span><br><span class="line">335</span><br><span class="line">336</span><br><span class="line">337</span><br><span class="line">338</span><br><span class="line">339</span><br><span class="line">340</span><br><span class="line">341</span><br><span class="line">342</span><br><span class="line">343</span><br><span class="line">344</span><br><span class="line">345</span><br><span class="line">346</span><br><span class="line">347</span><br><span class="line">348</span><br><span class="line">349</span><br><span class="line">350</span><br><span class="line">351</span><br><span class="line">352</span><br><span class="line">353</span><br><span class="line">354</span><br><span class="line">355</span><br><span class="line">356</span><br><span class="line">357</span><br><span class="line">358</span><br><span class="line">359</span><br><span class="line">360</span><br><span class="line">361</span><br><span class="line">362</span><br><span class="line">363</span><br><span class="line">364</span><br><span class="line">365</span><br><span class="line">366</span><br><span class="line">367</span><br><span class="line">368</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/bin/sh</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">export</span> LC_ALL=C</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">usage</span></span>() {</span><br><span class="line">    <span class="built_in">printf</span> <span class="string">'%s\n'</span> \</span><br><span class="line">        <span class="string">'Usage: sh awd-baseline.sh [options]'</span> \</span><br><span class="line">        <span class="string">''</span> \</span><br><span class="line">        <span class="string">'Print a read-only service baseline for the current Linux host.'</span> \</span><br><span class="line">        <span class="string">'  --full              Show the full inventory, including processes and paths.'</span> \</span><br><span class="line">        <span class="string">'  --service NAME      Include details for a systemd service. Repeatable.'</span> \</span><br><span class="line">        <span class="string">'  --path PATH         Include metadata for a local path. Repeatable.'</span> \</span><br><span class="line">        <span class="string">'  --check-url URL     Make one GET to 127.0.0.1 or [::1]. Requires curl.'</span> \</span><br><span class="line">        <span class="string">'  -h, --help          Show this help.'</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">die</span></span>() {</span><br><span class="line">    <span class="built_in">printf</span> <span class="string">'Error: %s\n'</span> <span class="string">"<span class="variable">$1</span>"</span> &gt;&amp;2</span><br><span class="line">    <span class="built_in">exit</span> 1</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">valid_check_url</span></span>() {</span><br><span class="line">    <span class="keyword">case</span> <span class="variable">$1</span> <span class="keyword">in</span></span><br><span class="line">        http://*|https://*) ;;</span><br><span class="line">        *) <span class="built_in">return</span> 1 ;;</span><br><span class="line">    <span class="keyword">esac</span></span><br><span class="line">    <span class="keyword">case</span> <span class="variable">$1</span> <span class="keyword">in</span></span><br><span class="line">        *[[:space:]]*|*\?*|*\#*) <span class="built_in">return</span> 1 ;;</span><br><span class="line">    <span class="keyword">esac</span></span><br><span class="line">    authority=<span class="variable">${1#*://}</span></span><br><span class="line">    authority=<span class="variable">${authority%%/*}</span></span><br><span class="line">    <span class="keyword">case</span> <span class="variable">$authority</span> <span class="keyword">in</span></span><br><span class="line">        127.0.0.1|<span class="string">'[::1]'</span>) <span class="built_in">return</span> 0 ;;</span><br><span class="line">        127.0.0.1:*|<span class="string">'[::1]'</span>:*) port=<span class="variable">${authority##*:}</span> ;;</span><br><span class="line">        *) <span class="built_in">return</span> 1 ;;</span><br><span class="line">    <span class="keyword">esac</span></span><br><span class="line">    <span class="keyword">case</span> <span class="variable">$port</span> <span class="keyword">in</span></span><br><span class="line">        <span class="string">''</span>|*[!0-9]*) <span class="built_in">return</span> 1 ;;</span><br><span class="line">    <span class="keyword">esac</span></span><br><span class="line">    [ <span class="string">"<span class="variable">${#port}</span>"</span> -le 5 ] &amp;&amp; [ <span class="string">"<span class="variable">$port</span>"</span> -gt 0 ] &amp;&amp; [ <span class="string">"<span class="variable">$port</span>"</span> -le 65535 ]</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">check_url=</span><br><span class="line">full_output=0</span><br><span class="line">extra_services=</span><br><span class="line">remaining=<span class="variable">$#</span></span><br><span class="line"><span class="comment"># Append each requested path after the unprocessed options to preserve spaces.</span></span><br><span class="line"><span class="keyword">while</span> [ <span class="string">"<span class="variable">$remaining</span>"</span> -gt 0 ]; <span class="keyword">do</span></span><br><span class="line">    <span class="keyword">case</span> <span class="variable">$1</span> <span class="keyword">in</span></span><br><span class="line">        --full)</span><br><span class="line">            full_output=1</span><br><span class="line">            <span class="built_in">shift</span></span><br><span class="line">            remaining=$((remaining - <span class="number">1</span>))</span><br><span class="line">            ;;</span><br><span class="line">        --service|--path|--check-url)</span><br><span class="line">            [ <span class="string">"<span class="variable">$remaining</span>"</span> -ge 2 ] || die <span class="string">"<span class="variable">$1</span> requires a value"</span></span><br><span class="line">            <span class="keyword">case</span> <span class="variable">${2-}</span> <span class="keyword">in</span> <span class="string">''</span>|--*) die <span class="string">"<span class="variable">$1</span> requires a value"</span> ;; <span class="keyword">esac</span></span><br><span class="line">            option=<span class="variable">$1</span></span><br><span class="line">            value=<span class="variable">$2</span></span><br><span class="line">            <span class="built_in">shift</span> 2</span><br><span class="line">            remaining=$((remaining - <span class="number">2</span>))</span><br><span class="line">            <span class="keyword">case</span> <span class="variable">$option</span> <span class="keyword">in</span></span><br><span class="line">                --service)</span><br><span class="line">                    <span class="keyword">case</span> <span class="variable">$value</span> <span class="keyword">in</span></span><br><span class="line">                        [!a-zA-Z0-9]*|*[!a-zA-Z0-9_.@:-]*) die <span class="string">'Invalid service name'</span> ;;</span><br><span class="line">                    <span class="keyword">esac</span></span><br><span class="line">                    <span class="keyword">case</span> <span class="variable">$value</span> <span class="keyword">in</span> *.service) ;; *) value=<span class="variable">$value</span>.service ;; <span class="keyword">esac</span></span><br><span class="line">                    extra_services=<span class="string">"<span class="variable">$extra_services</span> <span class="variable">$value</span>"</span></span><br><span class="line">                    ;;</span><br><span class="line">                --path)</span><br><span class="line">                    <span class="keyword">case</span> <span class="variable">$value</span> <span class="keyword">in</span> -*) value=./<span class="variable">$value</span> ;; <span class="keyword">esac</span></span><br><span class="line">                    <span class="built_in">set</span> -- <span class="string">"<span class="variable">$@</span>"</span> <span class="string">"<span class="variable">$value</span>"</span></span><br><span class="line">                    ;;</span><br><span class="line">                --check-url)</span><br><span class="line">                    valid_check_url <span class="string">"<span class="variable">$value</span>"</span> ||</span><br><span class="line">                        die <span class="string">'--check-url requires an HTTP(S) loopback URL without a query or fragment'</span></span><br><span class="line">                    check_url=<span class="variable">$value</span></span><br><span class="line">                    ;;</span><br><span class="line">            <span class="keyword">esac</span></span><br><span class="line">            ;;</span><br><span class="line">        -h|--<span class="built_in">help</span>) usage; <span class="built_in">exit</span> 0 ;;</span><br><span class="line">        *) die <span class="string">"Unknown option: <span class="variable">$1</span> (see --help)"</span> ;;</span><br><span class="line">    <span class="keyword">esac</span></span><br><span class="line"><span class="keyword">done</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">has</span></span>() {</span><br><span class="line">    <span class="built_in">command</span> -v <span class="string">"<span class="variable">$1</span>"</span> &gt;/dev/null 2&gt;&amp;1</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">use_timeout=0</span><br><span class="line"><span class="keyword">if</span> has <span class="built_in">timeout</span> &amp;&amp; <span class="built_in">timeout</span> 1 sh -c <span class="string">':'</span> &gt;/dev/null 2&gt;&amp;1; <span class="keyword">then</span></span><br><span class="line">    use_timeout=1</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">bounded</span></span>() {</span><br><span class="line">    <span class="keyword">if</span> [ <span class="string">"<span class="variable">$use_timeout</span>"</span> -eq 1 ]; <span class="keyword">then</span> <span class="built_in">timeout</span> 8 <span class="string">"<span class="variable">$@</span>"</span>; <span class="keyword">else</span> <span class="string">"<span class="variable">$@</span>"</span>; <span class="keyword">fi</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">try</span></span>() {</span><br><span class="line">    has <span class="string">"<span class="variable">$1</span>"</span> &amp;&amp; bounded <span class="string">"<span class="variable">$@</span>"</span> 2&gt;/dev/null</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">run</span></span>() {</span><br><span class="line">    <span class="keyword">if</span> has <span class="string">"<span class="variable">$1</span>"</span>; <span class="keyword">then</span></span><br><span class="line">        bounded <span class="string">"<span class="variable">$@</span>"</span> || <span class="built_in">printf</span> <span class="string">'[%s exited with status %s]\n'</span> <span class="string">"<span class="variable">$1</span>"</span> <span class="string">"$?"</span></span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'[Unavailable: %s]\n'</span> <span class="string">"<span class="variable">$1</span>"</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">section</span></span>() {</span><br><span class="line">    <span class="built_in">printf</span> <span class="string">'\n== %s ==\n'</span> <span class="string">"<span class="variable">$1</span>"</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">print_listing() (</span><br><span class="line">    <span class="keyword">if</span> [ -z <span class="string">"<span class="variable">$2</span>"</span> ]; <span class="keyword">then</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'(None reported)\n'</span></span><br><span class="line">    <span class="keyword">elif</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 1 ]; <span class="keyword">then</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'%s\n'</span> <span class="string">"<span class="variable">$2</span>"</span></span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'%s\n'</span> <span class="string">"<span class="variable">$2</span>"</span> | (</span><br><span class="line">            count=0</span><br><span class="line">            <span class="keyword">while</span> IFS= <span class="built_in">read</span> -r line; <span class="keyword">do</span></span><br><span class="line">                [ -n <span class="string">"<span class="variable">$line</span>"</span> ] || <span class="built_in">continue</span></span><br><span class="line">                count=$((count + <span class="number">1</span>))</span><br><span class="line">                <span class="keyword">if</span> [ <span class="string">"<span class="variable">$count</span>"</span> -le <span class="string">"<span class="variable">$1</span>"</span> ]; <span class="keyword">then</span> <span class="built_in">printf</span> <span class="string">'%s\n'</span> <span class="string">"<span class="variable">$line</span>"</span>; <span class="keyword">fi</span></span><br><span class="line">            <span class="keyword">done</span></span><br><span class="line">            <span class="keyword">if</span> [ <span class="string">"<span class="variable">$count</span>"</span> -gt <span class="string">"<span class="variable">$1</span>"</span> ]; <span class="keyword">then</span></span><br><span class="line">                <span class="built_in">printf</span> <span class="string">'... %s more (--full)\n'</span> <span class="string">"<span class="subst">$((count - $1)</span>)"</span></span><br><span class="line">            <span class="keyword">fi</span></span><br><span class="line">        )</span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">address_inventory() (</span><br><span class="line">    <span class="keyword">if</span> addresses=$(try ip -br address); <span class="keyword">then</span></span><br><span class="line">        print_listing 4 <span class="string">"<span class="variable">$addresses</span>"</span></span><br><span class="line">    <span class="keyword">elif</span> addresses=$(try ip address show); <span class="keyword">then</span></span><br><span class="line">        <span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 0 ] &amp;&amp; has awk; <span class="keyword">then</span></span><br><span class="line">            addresses=$(<span class="built_in">printf</span> <span class="string">'%s\n'</span> <span class="string">"<span class="variable">$addresses</span>"</span> | awk <span class="string">'</span></span><br><span class="line"><span class="string">                /^[0-9]+: / { device = $2; sub(/:$/, "", device) }</span></span><br><span class="line"><span class="string">                $1 == "inet" || $1 == "inet6" { print device, $2 }</span></span><br><span class="line"><span class="string">            '</span>)</span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line">        print_listing 4 <span class="string">"<span class="variable">$addresses</span>"</span></span><br><span class="line">    <span class="keyword">elif</span> addresses=$(try hostname -I) || addresses=$(try ifconfig -a); <span class="keyword">then</span></span><br><span class="line">        print_listing 4 <span class="string">"<span class="variable">$addresses</span>"</span></span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'[Address information unavailable]\n'</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">proc_sockets</span></span>() {</span><br><span class="line">    <span class="built_in">set</span> --</span><br><span class="line">    <span class="keyword">for</span> table <span class="keyword">in</span> /proc/net/tcp /proc/net/tcp6 /proc/net/udp /proc/net/udp6; <span class="keyword">do</span></span><br><span class="line">        <span class="keyword">if</span> [ -r <span class="string">"<span class="variable">$table</span>"</span> ]; <span class="keyword">then</span> <span class="built_in">set</span> -- <span class="string">"<span class="variable">$@</span>"</span> <span class="string">"<span class="variable">$table</span>"</span>; <span class="keyword">fi</span></span><br><span class="line">    <span class="keyword">done</span></span><br><span class="line">    [ <span class="string">"<span class="variable">$#</span>"</span> -gt 0 ] || <span class="built_in">return</span> 1</span><br><span class="line">    try awk <span class="string">'</span></span><br><span class="line"><span class="string">        function decimal(hex,    n, i, digit) {</span></span><br><span class="line"><span class="string">            hex = toupper(hex)</span></span><br><span class="line"><span class="string">            for (i = 1; i &lt;= length(hex); i++) {</span></span><br><span class="line"><span class="string">                digit = index("0123456789ABCDEF", substr(hex, i, 1)) - 1</span></span><br><span class="line"><span class="string">                n = 16 * n + digit</span></span><br><span class="line"><span class="string">            }</span></span><br><span class="line"><span class="string">            return n</span></span><br><span class="line"><span class="string">        }</span></span><br><span class="line"><span class="string">        FNR == 1 { next }</span></span><br><span class="line"><span class="string">        FILENAME ~ /tcp6?$/ &amp;&amp; $4 != "0A" { next }</span></span><br><span class="line"><span class="string">        FILENAME ~ /udp6?$/ &amp;&amp; $4 != "07" { next }</span></span><br><span class="line"><span class="string">        {</span></span><br><span class="line"><span class="string">            split($2, address, ":")</span></span><br><span class="line"><span class="string">            port = decimal(address[2])</span></span><br><span class="line"><span class="string">            protocol = FILENAME</span></span><br><span class="line"><span class="string">            sub(/^.*\//, "", protocol)</span></span><br><span class="line"><span class="string">            if (port &gt; 0) print protocol, port</span></span><br><span class="line"><span class="string">        }</span></span><br><span class="line"><span class="string">    '</span> <span class="string">"<span class="variable">$@</span>"</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line">socket_inventory() (</span><br><span class="line">    <span class="keyword">if</span> sockets=$(try ss -lntup) || sockets=$(try ss -lntu); <span class="keyword">then</span></span><br><span class="line">        <span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 0 ] &amp;&amp; has awk; <span class="keyword">then</span></span><br><span class="line">            sockets=$(<span class="built_in">printf</span> <span class="string">'%s\n'</span> <span class="string">"<span class="variable">$sockets</span>"</span> | awk <span class="string">'</span></span><br><span class="line"><span class="string">                NF &gt;= 6 &amp;&amp; ($1 == "tcp" || $1 == "udp") {</span></span><br><span class="line"><span class="string">                    owner = ""</span></span><br><span class="line"><span class="string">                    if (match($0, /\("[^"]+",pid=[0-9]+/)) {</span></span><br><span class="line"><span class="string">                        owner = substr($0, RSTART + 2, RLENGTH - 2)</span></span><br><span class="line"><span class="string">                        sub(/",pid=/, " pid=", owner)</span></span><br><span class="line"><span class="string">                    }</span></span><br><span class="line"><span class="string">                    printf "%-4s %-22s %s\n", $1, $5, owner</span></span><br><span class="line"><span class="string">                }</span></span><br><span class="line"><span class="string">            '</span>)</span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line">        print_listing 8 <span class="string">"<span class="variable">$sockets</span>"</span></span><br><span class="line">    <span class="keyword">elif</span> sockets=$(try netstat -lntup) || sockets=$(try netstat -lntu); <span class="keyword">then</span></span><br><span class="line">        print_listing 8 <span class="string">"<span class="variable">$sockets</span>"</span></span><br><span class="line">    <span class="keyword">elif</span> sockets=$(proc_sockets); <span class="keyword">then</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'(Port numbers from /proc, process names unavailable)\n'</span></span><br><span class="line">        print_listing 8 <span class="string">"<span class="variable">$sockets</span>"</span></span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'[Listening socket information unavailable]\n'</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">process_inventory() (</span><br><span class="line">    <span class="keyword">if</span> processes=$(try ps -eo pid,ppid,user:24,<span class="built_in">comm</span>) ||</span><br><span class="line">        processes=$(try ps -o pid,ppid,user,<span class="built_in">comm</span>); <span class="keyword">then</span></span><br><span class="line">        print_listing 8 <span class="string">"<span class="variable">$processes</span>"</span></span><br><span class="line">        <span class="built_in">return</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">set</span> --</span><br><span class="line">    <span class="keyword">for</span> status <span class="keyword">in</span> /proc/[0-9]*/status; <span class="keyword">do</span></span><br><span class="line">        <span class="keyword">if</span> [ -r <span class="string">"<span class="variable">$status</span>"</span> ]; <span class="keyword">then</span> <span class="built_in">set</span> -- <span class="string">"<span class="variable">$@</span>"</span> <span class="string">"<span class="variable">$status</span>"</span>; <span class="keyword">fi</span></span><br><span class="line">    <span class="keyword">done</span></span><br><span class="line">    <span class="keyword">if</span> [ <span class="string">"<span class="variable">$#</span>"</span> -gt 0 ] &amp;&amp; has awk; <span class="keyword">then</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'PID PPID UID NAME\n'</span></span><br><span class="line">        run awk <span class="string">'</span></span><br><span class="line"><span class="string">            FNR == 1 { name = pid = ppid = "" }</span></span><br><span class="line"><span class="string">            $1 == "Name:" { sub(/^Name:[[:space:]]*/, ""); name = $0 }</span></span><br><span class="line"><span class="string">            $1 == "Pid:" { pid = $2 }</span></span><br><span class="line"><span class="string">            $1 == "PPid:" { ppid = $2 }</span></span><br><span class="line"><span class="string">            $1 == "Uid:" &amp;&amp; pid != "" { print pid, ppid, $2, name }</span></span><br><span class="line"><span class="string">        '</span> <span class="string">"<span class="variable">$@</span>"</span></span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'[Process information unavailable]\n'</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">service_inventory() (</span><br><span class="line">    <span class="keyword">if</span> listed=$(try systemctl --no-pager --plain --no-legend list-units --<span class="built_in">type</span>=service --state=running) ||</span><br><span class="line">        listed=$(try systemctl --no-pager --no-legend list-units --<span class="built_in">type</span>=service --state=running); <span class="keyword">then</span></span><br><span class="line">        common_units=$(</span><br><span class="line">            <span class="built_in">printf</span> <span class="string">'%s\n'</span> <span class="string">"<span class="variable">$listed</span>"</span> | <span class="keyword">while</span> <span class="built_in">read</span> -r unit next rest; <span class="keyword">do</span></span><br><span class="line">                <span class="keyword">case</span> <span class="variable">$unit</span> <span class="keyword">in</span> [a-zA-Z0-9]*) ;; *) unit=<span class="variable">$next</span> ;; <span class="keyword">esac</span></span><br><span class="line">                <span class="keyword">case</span> <span class="variable">$unit</span> <span class="keyword">in</span></span><br><span class="line">                    nginx*.service|apache2*.service|httpd*.service|caddy*.service|lighttpd*.service|\</span><br><span class="line">                    php*fpm*.service|mysql*.service|mariadb*.service|postgresql*.service|redis*.service|\</span><br><span class="line">                    mongodb*.service|mongod.service|tomcat*.service|gunicorn*.service|uwsgi*.service|\</span><br><span class="line">                    docker.service|containerd.service|podman.service|supervisor*.service|ssh.service|sshd.service)</span><br><span class="line">                        <span class="built_in">printf</span> <span class="string">'%s\n'</span> <span class="string">"<span class="variable">$unit</span>"</span></span><br><span class="line">                        ;;</span><br><span class="line">                <span class="keyword">esac</span></span><br><span class="line">            <span class="keyword">done</span></span><br><span class="line">        )</span><br><span class="line">        <span class="comment"># Unit names are whitespace-delimited and should not expand as globs.</span></span><br><span class="line">        <span class="built_in">set</span> -f</span><br><span class="line">        <span class="built_in">set</span> -- <span class="variable">$extra_services</span></span><br><span class="line">        <span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 1 ]; <span class="keyword">then</span></span><br><span class="line">            print_listing 5 <span class="string">"<span class="variable">$listed</span>"</span></span><br><span class="line">            <span class="built_in">set</span> -- <span class="string">"<span class="variable">$@</span>"</span> <span class="variable">$common_units</span></span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            print_listing 5 <span class="string">"<span class="variable">$common_units</span>"</span></span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line">        <span class="keyword">if</span> [ <span class="string">"<span class="variable">$#</span>"</span> -gt 0 ]; <span class="keyword">then</span></span><br><span class="line">            section <span class="string">'Selected systemd service details'</span></span><br><span class="line">            properties=Id,LoadState,ActiveState,SubState,MainPID,User,Group,FragmentPath,WorkingDirectory,LogsDirectory,StandardOutput,StandardError</span><br><span class="line">            run systemctl --no-pager --property=<span class="string">"<span class="variable">$properties</span>"</span> show <span class="string">"<span class="variable">$@</span>"</span></span><br><span class="line">        <span class="keyword">fi</span></span><br><span class="line">    <span class="keyword">elif</span> listed=$(try rc-status); <span class="keyword">then</span></span><br><span class="line">        print_listing 5 <span class="string">"<span class="variable">$listed</span>"</span></span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'[No systemd or OpenRC service listing available]\n'</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">)</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">path_inventory</span></span>() {</span><br><span class="line">    <span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 1 ]; <span class="keyword">then</span></span><br><span class="line">        <span class="keyword">for</span> path <span class="keyword">in</span> /var/www /var/www/html /srv/www /usr/share/nginx/html \</span><br><span class="line">            /etc/nginx /etc/apache2 /etc/httpd /etc/caddy /etc/php /etc/php-fpm.d \</span><br><span class="line">            /etc/mysql /etc/my.cnf /etc/postgresql /etc/redis \</span><br><span class="line">            /var/log/nginx /var/log/apache2 /var/log/httpd /var/log/php-fpm \</span><br><span class="line">            /var/log/mysql /var/log/mariadb /var/log/postgresql /var/log/redis \</span><br><span class="line">            /var/log/auth.log /var/log/secure /var/log/journal; <span class="keyword">do</span></span><br><span class="line">            <span class="keyword">if</span> [ -e <span class="string">"<span class="variable">$path</span>"</span> ] || [ -L <span class="string">"<span class="variable">$path</span>"</span> ]; <span class="keyword">then</span> <span class="built_in">set</span> -- <span class="string">"<span class="variable">$@</span>"</span> <span class="string">"<span class="variable">$path</span>"</span>; <span class="keyword">fi</span></span><br><span class="line">        <span class="keyword">done</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">    <span class="keyword">if</span> [ <span class="string">"<span class="variable">$#</span>"</span> -eq 0 ]; <span class="keyword">then</span></span><br><span class="line">        <span class="built_in">printf</span> <span class="string">'(No common paths visible. Use --path for a known site or log.)\n'</span></span><br><span class="line">    <span class="keyword">elif</span> try <span class="built_in">stat</span> -c <span class="string">'%n'</span> / &gt;/dev/null; <span class="keyword">then</span></span><br><span class="line">        run <span class="built_in">stat</span> -c <span class="string">'%A (%a) %U:%G | %y | %n'</span> <span class="string">"<span class="variable">$@</span>"</span></span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        run <span class="built_in">ls</span> -ld <span class="string">"<span class="variable">$@</span>"</span></span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="title">os_inventory</span></span>() {</span><br><span class="line">    [ -r /etc/os-release ] || <span class="built_in">return</span> 0</span><br><span class="line">    <span class="keyword">while</span> IFS= <span class="built_in">read</span> -r line || [ -n <span class="string">"<span class="variable">$line</span>"</span> ]; <span class="keyword">do</span></span><br><span class="line">        <span class="keyword">case</span> <span class="variable">$line</span> <span class="keyword">in</span></span><br><span class="line">            PRETTY_NAME=*)</span><br><span class="line">                <span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 0 ]; <span class="keyword">then</span></span><br><span class="line">                    <span class="built_in">printf</span> <span class="string">'OS: %s\n'</span> <span class="string">"<span class="variable">${line#PRETTY_NAME=}</span>"</span></span><br><span class="line">                    <span class="built_in">break</span></span><br><span class="line">                <span class="keyword">fi</span></span><br><span class="line">                <span class="built_in">printf</span> <span class="string">'%s\n'</span> <span class="string">"<span class="variable">$line</span>"</span></span><br><span class="line">                ;;</span><br><span class="line">            ID=*|VERSION_ID=*)</span><br><span class="line">                <span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 1 ]; <span class="keyword">then</span> <span class="built_in">printf</span> <span class="string">'%s\n'</span> <span class="string">"<span class="variable">$line</span>"</span>; <span class="keyword">fi</span></span><br><span class="line">                ;;</span><br><span class="line">        <span class="keyword">esac</span></span><br><span class="line">    <span class="keyword">done</span> &lt; /etc/os-release</span><br><span class="line">}</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> kernel=$(try <span class="built_in">uname</span> -s); <span class="keyword">then</span></span><br><span class="line">    [ <span class="string">"<span class="variable">$kernel</span>"</span> = Linux ] || die <span class="string">'Run this script on the Linux host you want to document'</span></span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">printf</span> <span class="string">'AWD Linux service baseline\n'</span></span><br><span class="line"><span class="keyword">if</span> ! host_name=$(try hostname); <span class="keyword">then</span></span><br><span class="line">    host_name=unknown</span><br><span class="line">    <span class="keyword">if</span> [ -r /proc/sys/kernel/hostname ]; <span class="keyword">then</span></span><br><span class="line">        IFS= <span class="built_in">read</span> -r host_name &lt; /proc/sys/kernel/hostname</span><br><span class="line">    <span class="keyword">fi</span></span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"><span class="built_in">printf</span> <span class="string">'Host: %s\n'</span> <span class="string">"<span class="variable">$host_name</span>"</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 1 ]; <span class="keyword">then</span></span><br><span class="line">    <span class="built_in">printf</span> <span class="string">'Collected at: '</span></span><br><span class="line">    run <span class="built_in">date</span> <span class="string">'+%Y-%m-%dT%H:%M:%S%z'</span></span><br><span class="line">    <span class="built_in">printf</span> <span class="string">'Kernel: '</span></span><br><span class="line">    run <span class="built_in">uname</span> -r</span><br><span class="line">    run <span class="built_in">id</span></span><br><span class="line">    os_inventory</span><br><span class="line">    <span class="keyword">if</span> disks=$(try <span class="built_in">df</span> -hPl); <span class="keyword">then</span> <span class="built_in">printf</span> <span class="string">'%s\n'</span> <span class="string">"<span class="variable">$disks</span>"</span>; <span class="keyword">else</span> run <span class="built_in">df</span> -P /; <span class="keyword">fi</span></span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">    <span class="built_in">printf</span> <span class="string">'Account: '</span></span><br><span class="line">    run <span class="built_in">id</span> -un</span><br><span class="line">    os_inventory</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line">section <span class="string">'Local network addresses'</span></span><br><span class="line">address_inventory</span><br><span class="line">section <span class="string">'Listening sockets'</span></span><br><span class="line">socket_inventory</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 1 ]; <span class="keyword">then</span></span><br><span class="line">    section <span class="string">'Processes (without command-line arguments)'</span></span><br><span class="line">    process_inventory</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line">section <span class="string">'Service status'</span></span><br><span class="line">service_inventory</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 1 ] &amp;&amp; has docker &amp;&amp; [ -S /var/run/docker.sock ]; <span class="keyword">then</span></span><br><span class="line">    section <span class="string">'Running Docker containers on the local socket'</span></span><br><span class="line">    (<span class="built_in">unset</span> DOCKER_CONTEXT DOCKER_HOST</span><br><span class="line">     run docker --host unix:///var/run/docker.sock ps \</span><br><span class="line">         --format <span class="string">'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'</span>)</span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 1 ]; <span class="keyword">then</span></span><br><span class="line">    section <span class="string">'Common site, configuration and log paths'</span></span><br><span class="line">    path_inventory <span class="string">"<span class="variable">$@</span>"</span></span><br><span class="line"><span class="keyword">elif</span> [ <span class="string">"<span class="variable">$#</span>"</span> -gt 0 ]; <span class="keyword">then</span></span><br><span class="line">    section <span class="string">'Requested paths'</span></span><br><span class="line">    path_inventory <span class="string">"<span class="variable">$@</span>"</span></span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> [ -n <span class="string">"<span class="variable">$check_url</span>"</span> ]; <span class="keyword">then</span></span><br><span class="line">    section <span class="string">'Local HTTP baseline (one GET, no redirect follow)'</span></span><br><span class="line">    <span class="built_in">printf</span> <span class="string">'URL: %s\n'</span> <span class="string">"<span class="variable">$check_url</span>"</span></span><br><span class="line">    run curl -q --noproxy <span class="string">'*'</span> --globoff --proto <span class="string">'=http,https'</span> --silent --show-error \</span><br><span class="line">        --connect-timeout 2 --max-time 5 --output /dev/null \</span><br><span class="line">        --write-out <span class="string">'http_status=%{http_code}\ntime_total_s=%{time_total}\n'</span> -- <span class="string">"<span class="variable">$check_url</span>"</span></span><br><span class="line"><span class="keyword">fi</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> [ <span class="string">"<span class="variable">$full_output</span>"</span> -eq 1 ]; <span class="keyword">then</span> section <span class="string">'End of collection'</span>; <span class="keyword">fi</span></span><br></pre></td></tr></tbody></table></figure>
+
+<h4 id="查看最近修改的文件"><a href="#查看最近修改的文件" class="headerlink" title="查看最近修改的文件"></a>查看最近修改的文件</h4><p>ls -ltR | head -n 10</p>
+<p>find /var/www/html -type f -mmin -60 -print</p>
+<h4 id="杀死不死马"><a href="#杀死不死马" class="headerlink" title="杀死不死马"></a>杀死不死马</h4><p>杀死不死马的方法，查看不死马的进程ID：</p>
+<p># top | grep httpd</p>
+<p>chmod 777 kill.sh</p>
+<p>nohup ./kill.sh &amp;</p>
+<p>查到ID为 11198 ，根据ID号和webshell名写.sh脚本。</p>
+<p># vim kill.sh</p>
+<figure class="highlight sh"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#!/bin/bash</span></span><br><span class="line"><span class="keyword">while</span> <span class="literal">true</span></span><br><span class="line"><span class="keyword">do</span></span><br><span class="line">    <span class="built_in">kill</span> -9 11198 2&gt;/dev/null</span><br><span class="line">    <span class="built_in">rm</span> -f .shell.php</span><br><span class="line"><span class="keyword">done</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>因为是在内存里，所以直接重启php-fpm清空内存，重启之后这个内存里的不断写马的程序就没有了。重启完之后再删马，就不会再生成了。</p>
+<p>如果是 Linux，先查 <strong>PHP-FPM 的实际服务名</strong>，再重启。服务名通常是 <code>php-fpm</code>、<code>php8.2-fpm</code> 或 <code>php8.3-fpm</code>。</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">systemctl list-units --<span class="built_in">type</span>=service --all | grep -Ei <span class="string">'php.*fpm'</span></span><br></pre></td></tr></tbody></table></figure>
+
+<p>假设查到的是 <code>php8.2-fpm.service</code>，执行：</p>
+<figure class="highlight bash"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> systemctl restart php8.2-fpm.service</span><br><span class="line">systemctl is-active php8.2-fpm.service</span><br></pre></td></tr></tbody></table></figure>
+
+<h4 id="D盾查杀"><a href="#D盾查杀" class="headerlink" title="D盾查杀"></a>D盾查杀</h4><p>d盾很好用，你可以不断的把源码拉下来拖进d盾扫描来查杀shell</p>
+<h4 id="通防"><a href="#通防" class="headerlink" title="通防"></a>通防</h4><p>如果比赛允许你上通防来检测自己的服务器话可以上。</p>
+</article>
+<div class="article-footer">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>This article is licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Please include attribution when reposting.</p>
+</div>
+    </section>
+    
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2025/08/04/SSRF%E6%8A%80%E5%B7%A7%E6%80%BB%E7%BB%93/">SSRF技巧总结</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2025/08/01/php%E5%8F%8D%E5%BA%8F%E5%88%97%E5%8C%96%E6%80%BB%E7%BB%93/">PHP反序列化总结</a></div></section></div>
+
+
+
+
+  <div class="related-wrap md-text" id="comments">
+    <section class="header cmt-title cap theme">
+      <p>留言与讨论</p>
+
+    </section>
+    <section class="body cmt-body giscus">
+      
+
+<svg class="loading" style="vertical-align:middle;fill:currentColor;overflow:hidden;" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2709"><path d="M832 512c0-176-144-320-320-320V128c211.2 0 384 172.8 384 384h-64zM192 512c0 176 144 320 320 320v64C300.8 896 128 723.2 128 512h64z" p-id="2710"></path></svg>
+
+<div id="giscus" src="https://giscus.app/client.js" data-repo="Sauy122/Sauy122.github.io" data-repo-id="R_kgDOOU0_tg" data-category="Announcements" data-category-id="DIC_kwDOOU0_ts4DK-zf" data-mapping="pathname" data-strict="1" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-theme="preferred_color_scheme" data-lang="zh-CN" data-loading="eager" crossorigin="anonymous"></div>
+
+    </section>
+  </div>
+
+
+
+<footer class="page-footer footnote"><hr><div class="text"><p>Created by <a href="/">Sauy</a> with <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1">Stellar 1.33.1</a> · <a target="_blank" rel="noopener" href="https://github.com/Sauy122">GitHub</a> · <a href="mailto:POT4TOC4@qq.com">Email</a></p>
+</div></footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="false"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#AWD%E6%89%8B%E5%86%8C"><span class="toc-text">AWD手册</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#Defense"><span class="toc-text">Defense</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9ssh%E6%9C%8D%E5%8A%A1%E5%99%A8%E5%AF%86%E7%A0%81"><span class="toc-text">修改ssh服务器密码</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9mysql%E5%AF%86%E7%A0%81"><span class="toc-text">修改mysql密码</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E7%BD%91%E7%AB%99%E5%A4%87%E4%BB%BD"><span class="toc-text">网站备份</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%95%B0%E6%8D%AE%E5%A4%87%E4%BB%BD"><span class="toc-text">数据备份</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BF%AE%E6%94%B9%E7%BD%91%E7%AB%99%E7%9A%84%E5%BC%B1%E5%AF%86%E7%A0%81"><span class="toc-text">修改网站的弱密码</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E4%BF%A1%E6%81%AF%E6%94%B6%E9%9B%86"><span class="toc-text">信息收集</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9F%A5%E7%9C%8B%E6%9C%80%E8%BF%91%E4%BF%AE%E6%94%B9%E7%9A%84%E6%96%87%E4%BB%B6"><span class="toc-text">查看最近修改的文件</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E6%9D%80%E6%AD%BB%E4%B8%8D%E6%AD%BB%E9%A9%AC"><span class="toc-text">杀死不死马</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#D%E7%9B%BE%E6%9F%A5%E6%9D%80"><span class="toc-text">D盾查杀</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E9%80%9A%E9%98%B2"><span class="toc-text">通防</span></a></li></ol></li></ol></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"></path><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"></path></g></svg><span>回到顶部</span></a><a class="buttom" onclick="util.scrollComment()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M8 10.5h8M8 14h5.5M17 3.338A9.95 9.95 0 0 0 12 2C6.477 2 2 6.477 2 12c0 1.6.376 3.112 1.043 4.453c.178.356.237.763.134 1.148l-.595 2.226a1.3 1.3 0 0 0 1.591 1.592l2.226-.596a1.63 1.63 0 0 1 1.149.133A9.96 9.96 0 0 0 12 22c5.523 0 10-4.477 10-10c0-1.821-.487-3.53-1.338-5"></path></svg><span>参与讨论</span></a></div></widget>
+</div></aside><div class="float-panel">
+  
+  <button type="button" style="display:none" class="laptop-only rightbar-toggle mobile" onclick="sidebar.rightbar()">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"></path></svg>
+  </button>
+  
+  <button type="button" style="display:none" class="mobile-only leftbar-toggle mobile" onclick="sidebar.leftbar()">
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"></path><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"></path></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":"sauy.top","officialHosts":["localhost","127.0.0.1"],"encoded":"c2F1eS50b3A="};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":["images/*"],"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `https://gcore.jsdelivr.net/npm/jquery@3.7/dist/jquery.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const scriptLoads = new Map();
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => {
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      const key = new URL(src, document.baseURI).href;
+      if (scriptLoads.has(key)) return scriptLoads.get(key);
+
+      const promise = new Promise((resolve, reject) => {
+        var script = document.createElement('script');
+        script.src = key;
+        if (opt) {
+          for (let key of Object.keys(opt)) {
+            script[key] = opt[key]
+          }
+        } else {
+          // 默认异步，如果需要同步，第二个参数传入 {} 即可
+          script.async = true
+        }
+        script.onerror = () => {
+          scriptLoads.delete(key);
+          script.remove();
+          reject(new Error(`脚本加载失败: ${key}`));
+        };
+        script.onload = script.onreadystatechange = function () {
+          const loadState = this.readyState
+          if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+          script.onload = script.onreadystatechange = null
+          resolve()
+        }
+        document.head.appendChild(script)
+      });
+      scriptLoads.set(key, promise);
+      return promise;
+    },
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async="" src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer=""></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+  <script type="module">
+  const el = document.querySelector('#comments #giscus');
+  util.viewportLazyload(el, load_discus, false);
+
+  function load_discus() {
+    if (!el) return;
+    try {
+        el.innerHTML = '';
+      } catch (error) {
+        console.error(error);
+      }
+      const script = document.createElement('script');
+      script.async = true;
+      for (const key of Object.keys(el.attributes)) {
+        const attr = el.attributes[key];
+        if (['class', 'id'].includes(attr.name) === false) {
+          script.setAttribute(attr.name, attr.value);
+        }
+      }
+      el.appendChild(script);
+  }
+</script>
+
+
+
+
+<script defer="">
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  window.FPConfig = {
+    delay: 0,
+    ignoreKeywords: [],
+    maxRPS: 5,
+    hoverDelay: 25
+  };
+</script>
+<script defer="" src="https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"></script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `Copied`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+
+</div>
+</body></html>
