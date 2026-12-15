@@ -65,7 +65,12 @@ function localImage(url, post, source) {
     const decoded = decodeURIComponent(url);
     if (/^file:/i.test(decoded)) file = fileURLToPath(url);
     else if (/^[a-z]:[\\/]/i.test(decoded) || decoded.startsWith('\\\\')) file = decoded;
-    else if (decoded.startsWith('/')) file = path.join(source, decoded.slice(1));
+    else if (decoded.startsWith('/')) {
+      const siteFile = path.join(source, decoded.slice(1));
+      file = fs.existsSync(siteFile)
+        ? siteFile
+        : (process.platform !== 'win32' && fs.existsSync(decoded) ? decoded : siteFile);
+    }
     else file = path.resolve(path.dirname(post), decoded);
   } catch {
     throw new Error(`图片路径无法解析：${url}（${post}）`);
